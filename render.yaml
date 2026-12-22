@@ -1,0 +1,45 @@
+# AeroNexus — Render Blueprint
+# Deploy: Render Dashboard → New → Blueprint → connect repo → it reads this file.
+# Required secrets are prompted during setup (set them as env vars, never commit).
+
+services:
+  - type: web
+    name: aeronexus-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/dashboard/status
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false          # paste Atlas connection string
+      - key: MONGODB_DB_NAME
+        value: aeronexus
+      - key: JWT_SECRET
+        generateValue: true  # Render auto-generates a strong secret
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false          # paste your Gemini key
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: CORS_ORIGINS
+        sync: false          # set to https://<your-frontend>.onrender.com after frontend is created
+
+  - type: web
+    name: aeronexus-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false          # set to https://aeronexus-backend.onrender.com
+      - key: VITE_WS_URL
+        sync: false          # set to wss://aeronexus-backend.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

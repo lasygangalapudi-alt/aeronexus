@@ -1,0 +1,28 @@
+# Secrets — NEVER commit
+.env
+backend/.env
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Data / runtime
+backend/data/
+*.log
+metrics.json
+run.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

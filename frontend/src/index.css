@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #040914;
+    color: #f1f5f9;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(6, 182, 212, 0.14), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 90% 10%, rgba(30, 58, 110, 0.25), transparent 60%),
+      linear-gradient(180deg, #040914 0%, #071124 45%, #040914 100%);
+    background-attachment: fixed;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #071124;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1e3a6e;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #06b6d4;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply rounded-2xl border border-cyan-400/15 bg-navy-850/65 backdrop-blur-xl shadow-lg;
+  }
+  .glass-panel-hover {
+    @apply glass-panel transition-all duration-200 hover:border-cyan-400/35 hover:shadow-glow;
+  }
+  .input-aero {
+    @apply w-full rounded-xl border border-slate-700/80 bg-navy-900/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-navy-950 shadow-glow transition hover:from-cyan-400 hover:to-sky-400 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-400/25 bg-navy-800/70 px-4 py-2 text-sm font-medium text-cyan-100 transition hover:border-cyan-400/50 hover:bg-navy-700/80 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/15 px-3.5 py-2 text-sm font-medium text-rose-200 transition hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
