@@ -18,6 +18,10 @@ class RegisterRequest(BaseModel):
     role: Literal["admin", "operator"] = "operator"
 
 
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=3)
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"

@@ -2,26 +2,32 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Radar, ShieldCheck, Cpu, Plane, Loader2, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { api } from '../services/api';
 
 export const LoginPage: React.FC = () => {
   const { login, register } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('admin@aeronexus.aero');
   const [password, setPassword] = useState('AeroAdmin@2026');
   const [role, setRole] = useState<'operator' | 'admin'>('operator');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [tempPassword, setTempPassword] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setTempPassword('');
     setSubmitting(true);
     try {
       if (mode === 'login') {
         await login(email, password);
-      } else {
+      } else if (mode === 'register') {
         await register(name, email, password, role);
+      } else {
+        const res = await api.forgotPassword(email);
+        setTempPassword(res.temp_password);
       }
     } catch (err: any) {
       setError(err.message || 'Authentication failed.');
@@ -91,7 +97,7 @@ export const LoginPage: React.FC = () => {
           <div className="mb-5 flex rounded-xl border border-slate-700/70 bg-navy-900/80 p-1">
             <button
               type="button"
-              onClick={() => setMode('login')}
+              onClick={() => { setMode('login'); setError(''); setTempPassword(''); }}
               className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition ${
                 mode === 'login' ? 'bg-cyan-500/20 text-cyan-200' : 'text-slate-400 hover:text-white'
               }`}
@@ -100,7 +106,7 @@ export const LoginPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setMode('register')}
+              onClick={() => { setMode('register'); setError(''); setTempPassword(''); }}
               className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition ${
                 mode === 'register' ? 'bg-cyan-500/20 text-cyan-200' : 'text-slate-400 hover:text-white'
               }`}
@@ -123,25 +129,29 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">Operations Email</label>
+              <label className="mb-1 block text-xs font-medium text-slate-300">
+                {mode === 'forgot' ? 'Registered Email' : 'Email or Username'}
+              </label>
               <input
-                type="email"
+                type="text"
                 className="input-aero"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">Password</label>
-              <input
-                type="password"
-                className="input-aero"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+            {mode !== 'forgot' && (
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-300">Password</label>
+                <input
+                  type="password"
+                  className="input-aero"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+            )}
             {mode === 'register' && (
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-300">Role</label>
@@ -156,6 +166,14 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
 
+            {tempPassword && (
+              <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3 py-2 text-xs text-emerald-200">
+                <p className="font-semibold">Temporary password ready:</p>
+                <p className="mt-1 font-mono text-sm font-bold">{tempPassword}</p>
+                <p className="mt-1 text-emerald-300/80">Copy it, go back to Sign In, and log in.</p>
+              </div>
+            )}
+
             {error && (
               <div className="flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -165,8 +183,27 @@ export const LoginPage: React.FC = () => {
 
             <button type="submit" disabled={submitting} className="btn-primary w-full">
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {mode === 'login' ? 'Access Command Center' : 'Register & Enter'}
+              {mode === 'login' ? 'Access Command Center' : mode === 'register' ? 'Register & Enter' : 'Reset Password'}
             </button>
+
+            {mode === 'login' && (
+              <button
+                type="button"
+                onClick={() => { setMode('forgot'); setError(''); setTempPassword(''); }}
+                className="w-full text-center text-[11px] text-cyan-300/80 hover:text-cyan-200"
+              >
+                Forgot password?
+              </button>
+            )}
+            {mode === 'forgot' && (
+              <button
+                type="button"
+                onClick={() => { setMode('login'); setError(''); setTempPassword(''); }}
+                className="w-full text-center text-[11px] text-slate-400 hover:text-white"
+              >
+                ← Back to Sign In
+              </button>
+            )}
           </form>
 
           {mode === 'login' && (

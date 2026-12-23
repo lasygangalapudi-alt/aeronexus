@@ -1,13 +1,14 @@
-"""Authentication routes: login, register, current user."""
+"""Authentication routes: login, register, forgot password, current user."""
 from __future__ import annotations
 
+import secrets
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.database.connection import clean_doc, db_manager
 from app.models import COL_USERS, utc_now_iso
-from app.schemas import LoginRequest, RegisterRequest, TokenResponse
+from app.schemas import ForgotPasswordRequest, LoginRequest, RegisterRequest, TokenResponse
 from app.services.audit_service import record_audit
 from app.utils.auth import create_access_token, get_current_user, hash_password, public_user, verify_password
 
@@ -61,6 +62,32 @@ async def register(body: RegisterRequest) -> dict:
         severity="Info",
     )
     return {"access_token": token, "token_type": "bearer", "user": public_user(doc)}
+
+
+@router.post("/forgot-password")
+async def forgot_password(body: ForgotPasswordRequest) -> dict:
+    """Demo password reset: generates a temporary password (no email service on free tier)."""
+    email = body.email.strip().lower()
+    user = clean_doc(await db_manager.collection(COL_USERS).find_one({"email": email}))
+    if not user:
+        raise HTTPException(status_code=404, detail="No account found with this email.")
+    temp_password = f"Aero-{secrets.token_urlsafe(6)}"
+    await db_manager.collection(COL_USERS).update_one(
+        {"email": email},
+        {"$set": {"password_hash": hash_password(temp_password), "password_reset_at": utc_now_iso()}},
+    )
+    await record_audit(
+        event="Password Reset",
+        event_type="auth",
+        actor=f"{user['name']} ({user['role']})",
+        description=f"Temporary password issued for {user['email']} via forgot-password flow.",
+        status="Completed",
+        severity="Warning",
+    )
+    return {
+        "message": "Temporary password generated. Sign in with it, then change it.",
+        "temp_password": temp_password,
+    }
 
 
 @router.get("/me")
